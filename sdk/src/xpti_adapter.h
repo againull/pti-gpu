@@ -17,6 +17,10 @@ PTI_XPTI_HOOK_VISIBILITY void xptiTraceInit(unsigned int major_version, unsigned
                                             const char* version_str, const char* stream_name);
 
 PTI_XPTI_HOOK_VISIBILITY void xptiTraceFinish(const char* stream_name);  // NOLINT
+
+PTI_XPTI_HOOK_VISIBILITY void xptiSubscriberInit(uint64_t self);
+
+PTI_XPTI_HOOK_VISIBILITY void xptiSubscriberFinish(uint64_t self);
 }
 
 std::pair<bool, bool> IsForeignXPTISubscriber();

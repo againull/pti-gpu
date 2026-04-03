@@ -47,3 +47,17 @@ void xptiTraceInit(unsigned int major_version, unsigned int minor_version, const
 }
 
 void xptiTraceFinish(const char* /*stream_name*/) {}
+
+void xptiSubscriberInit(uint64_t self) {
+  if (!pti::PtiLibHandler::Instance().xptiSubscriberInit_) {
+    return;
+  }
+  pti::PtiLibHandler::Instance().xptiSubscriberInit_(self);
+}
+
+void xptiSubscriberFinish(uint64_t self) {
+  if (!pti::PtiLibHandler::Instance().xptiSubscriberFinish_) {
+    return;
+  }
+  pti::PtiLibHandler::Instance().xptiSubscriberFinish_(self);
+}

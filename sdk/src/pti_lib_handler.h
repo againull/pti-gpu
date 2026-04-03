@@ -71,6 +71,8 @@ class PtiLibHandler {
   decltype(&xptiTraceInit) xptiTraceInit_ = nullptr;  // NOLINT
   // Forward to implementation in core library
   decltype(&xptiTraceFinish) xptiTraceFinish_ = nullptr;                                  // NOLINT
+  decltype(&xptiSubscriberInit) xptiSubscriberInit_ = nullptr;                            // NOLINT
+  decltype(&xptiSubscriberFinish) xptiSubscriberFinish_ = nullptr;                        // NOLINT
   decltype(&ptiViewEnable) ptiViewEnable_ = nullptr;                                      // NOLINT
   decltype(&ptiViewDisable) ptiViewDisable_ = nullptr;                                    // NOLINT
   decltype(&ptiViewGPULocalAvailable) ptiViewGPULocalAvailable_ = nullptr;                // NOLINT
@@ -168,6 +170,8 @@ class PtiLibHandler {
 #define PTI_VIEW_GET_SYMBOL(X) X##_ = pti_view_lib_->GetSymbol<decltype(&X)>(#X)  // NOLINT
     PTI_VIEW_GET_SYMBOL(xptiTraceInit);
     PTI_VIEW_GET_SYMBOL(xptiTraceFinish);
+    PTI_VIEW_GET_SYMBOL(xptiSubscriberInit);
+    PTI_VIEW_GET_SYMBOL(xptiSubscriberFinish);
     PTI_VIEW_GET_SYMBOL(ptiViewEnable);
     PTI_VIEW_GET_SYMBOL(ptiViewDisable);
     PTI_VIEW_GET_SYMBOL(ptiViewGPULocalAvailable);

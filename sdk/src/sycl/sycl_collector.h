@@ -413,6 +413,9 @@ class SyclCollector {
   StashedFuncPtr xptiGetStashedKV_ = nullptr;
 };
 
+// Global subscriber handle for xptiSetSubscriberStreamDetailLevel
+inline static xpti::subscriber_handle_t g_subscriber_handle = 0;
+
 class XptiStreamRegistrationHandler {
  public:
   // We register two streams. One for "sycl" and another for the sycl implementation (e.g. plugin
@@ -431,6 +434,16 @@ class XptiStreamRegistrationHandler {
     SPDLOG_TRACE("XPTI Stream: Found --->: {} v{}", stream_name, version_str);
     if (std::strcmp(stream_name, "sycl") == 0) {  // SYCL Stream
       stream_id_ = xptiRegisterStream(stream_name);
+
+      // Request basic detail level for the sycl stream
+      if (g_subscriber_handle != 0) {
+        xptiSetSubscriberStreamDetailLevel(
+            g_subscriber_handle,
+            stream_id_,
+            xpti::stream_detail_level_t::XPTI_STREAM_DETAIL_LEVEL_BASIC);
+        SPDLOG_DEBUG("Set stream detail level to BASIC for sycl stream");
+      }
+
       RegisterSyclCallbacks(stream_id_);
       SPDLOG_DEBUG("Registered callbacks for {}", stream_name);
       ++stream_count_;
@@ -613,6 +626,21 @@ class XptiStreamRegistrationHandler {
   uint8_t stream_id_ = 0;
   std::atomic<size_t> stream_count_ = 0;
 };
+
+XPTI_CALLBACK_API void xptiSubscriberInit(xpti::subscriber_handle_t self) {
+  // Called once when the subscriber is loaded
+  // Store the subscriber handle for use with xptiSetSubscriberStreamDetailLevel
+  g_subscriber_handle = self;
+  SPDLOG_DEBUG("XPTI subscriber initialized with handle: {}", self);
+}
+
+XPTI_CALLBACK_API void xptiSubscriberFinish(xpti::subscriber_handle_t /*self*/) {
+  // Called once when the subscriber is being unloaded
+  // This is called after all xptiTraceFinish callbacks
+  // Perform final cleanup here
+  g_subscriber_handle = 0;
+  SPDLOG_DEBUG("XPTI subscriber finalized");
+}
 
 XPTI_CALLBACK_API void xptiTraceInit(unsigned int major_version, unsigned int minor_version,
                                      const char* version_str, const char* stream_name) {
